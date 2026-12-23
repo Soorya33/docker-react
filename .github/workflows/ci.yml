@@ -1,12 +1,15 @@
-sudo: required
+name: CI
 
-services:
-  -docker
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
 
-
-before_install:
-  - docker build -f Dockerfile.dev -t soorya77/test-react .
-
-
-script:
-  - docker run -e CI=true soorya77/test-react npm run test
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: docker build -t docker-react -f Dockerfile.dev .
+      - run: docker run -e CI=true docker-react npm test
